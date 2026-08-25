@@ -82,35 +82,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Event Listeners para Abrir / Cerrar el Libro
-  if (openBookBtn) openBookBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    updateBookState('open');
-  });
-
-  if (toggleBookBtn) toggleBookBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    handleMainAction();
-  });
-
-  if (reopenBookBtn) reopenBookBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    updateBookState('open');
-  });
-
-  if (bookCover) {
-    bookCover.addEventListener('click', (e) => {
+  // Event Listeners para Abrir / Cerrar el Libro (Soporte Táctil Móvil + Clic)
+  const bindAction = (element, callback) => {
+    if (!element) return;
+    let touchHandled = false;
+    element.addEventListener('touchend', (e) => {
+      touchHandled = true;
       e.stopPropagation();
-      updateBookState('open');
+      callback(e);
+      setTimeout(() => { touchHandled = false; }, 400);
     });
-  }
+    element.addEventListener('click', (e) => {
+      if (touchHandled) return;
+      e.stopPropagation();
+      callback(e);
+    });
+  };
 
-  // Permitir avanzar entre estados al hacer clic sobre el libro
+  bindAction(openBookBtn, () => updateBookState('open'));
+  bindAction(toggleBookBtn, () => handleMainAction());
+  bindAction(reopenBookBtn, () => updateBookState('open'));
+  bindAction(bookCover, () => updateBookState('open'));
+
+  // Permitir avanzar entre estados al tocar o hacer clic sobre el libro
   if (flipBook) {
-    flipBook.addEventListener('click', (e) => {
-      // Ignorar clics dentro del modal o tarjetas polaroid
+    const handleBookTap = (e) => {
       if (e.target.closest('.photo-card') || e.target.closest('.modal') || e.target.closest('.nav-btn')) return;
-
       if (bookState === 'cover') {
         updateBookState('open');
       } else if (bookState === 'open') {
@@ -118,6 +115,19 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (bookState === 'back-cover') {
         updateBookState('open');
       }
+    };
+    
+    let bookTouchHandled = false;
+    flipBook.addEventListener('touchend', (e) => {
+      if (e.target.closest('.photo-card') || e.target.closest('.modal') || e.target.closest('.nav-btn')) return;
+      bookTouchHandled = true;
+      handleBookTap(e);
+      setTimeout(() => { bookTouchHandled = false; }, 400);
+    });
+
+    flipBook.addEventListener('click', (e) => {
+      if (bookTouchHandled) return;
+      handleBookTap(e);
     });
   }
 

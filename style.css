@@ -1148,8 +1148,8 @@ body.is-pseudo-fullscreen .app-container {
     --book-height: 620px;
   }
 
-  .book.open {
-    width: 98vw;
+  .book.state-open {
+    width: 98vw !important;
   }
 
   .page-content {
@@ -1172,18 +1172,19 @@ body.is-pseudo-fullscreen .app-container {
     perspective: 1200px;
   }
 
-  .book.open {
-    width: 98vw;
-    height: 72vh;
+  .book.state-open {
+    width: 98vw !important;
+    height: 72vh !important;
   }
 
-  .book.closed {
-    width: 92vw;
-    height: 70vh;
+  .book.state-cover,
+  .book.state-back-cover {
+    width: 92vw !important;
+    height: 70vh !important;
   }
 
   /* Mostrar Switcher en Móvil cuando el libro está abierto */
-  .book.open ~ .book-controls .mobile-page-switcher {
+  .book.state-open ~ .book-controls .mobile-page-switcher {
     display: flex;
   }
 
