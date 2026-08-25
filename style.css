@@ -95,6 +95,18 @@ html, body {
   box-shadow: 0 6px 20px rgba(136, 212, 248, 0.4);
 }
 
+/* Fallback de Pseudo-Pantalla Completa para iOS y navegadores restringidos */
+body.is-pseudo-fullscreen .app-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  background-color: var(--bg-night-dark);
+  padding: 10px;
+}
+
 /* Contenedor de la Aplicación */
 .app-container {
   position: relative;

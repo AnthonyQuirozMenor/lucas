@@ -209,19 +209,51 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', handleFirstUserInteraction);
   document.addEventListener('touchstart', handleFirstUserInteraction);
 
-  // Evento de Pantalla Completa
+  // Evento de Pantalla Completa Multiplataforma (Nativo + Fallback iOS/Safari)
   const fullscreenBtn = document.getElementById('fullscreenBtn');
-  if (fullscreenBtn) {
-    fullscreenBtn.addEventListener('click', (e) => {
+
+  function toggleFullscreen(e) {
+    if (e) {
+      e.preventDefault();
       e.stopPropagation();
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+    }
+    const doc = document;
+    const docEl = document.documentElement;
+
+    const requestFS = docEl.requestFullscreen || 
+                      docEl.webkitRequestFullscreen || 
+                      docEl.mozRequestFullScreen || 
+                      docEl.msRequestFullscreen;
+
+    const exitFS = doc.exitFullscreen || 
+                   doc.webkitExitFullscreen || 
+                   doc.mozCancelFullScreen || 
+                   doc.msExitFullscreen;
+
+    const fullscreenElement = doc.fullscreenElement || 
+                              doc.webkitFullscreenElement || 
+                              doc.mozFullScreenElement || 
+                              doc.msFullscreenElement;
+
+    if (!fullscreenElement && !document.body.classList.contains('is-pseudo-fullscreen')) {
+      if (requestFS) {
+        requestFS.call(docEl).catch(() => {
+          document.body.classList.add('is-pseudo-fullscreen');
+        });
       } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
-        }
+        document.body.classList.add('is-pseudo-fullscreen');
       }
-    });
+    } else {
+      if (fullscreenElement && exitFS) {
+        exitFS.call(doc).catch(() => {});
+      }
+      document.body.classList.remove('is-pseudo-fullscreen');
+    }
+  }
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    fullscreenBtn.addEventListener('touchstart', toggleFullscreen, { passive: false });
   }
 
   /* ==========================================================================
