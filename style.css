@@ -28,8 +28,8 @@
   --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 
-  /* Dimensiones del Libro */
-  --book-width: 520px;
+  /* Dimensiones del Libro Abierto (2 Hojas) */
+  --book-width: 1040px;
   --book-height: 680px;
   --border-radius-page: 12px;
 }
@@ -88,7 +88,7 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 50px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
 .header-badge {
@@ -133,15 +133,17 @@ html, body {
   background: linear-gradient(135deg, #48669c, #2a1b4e);
   border-color: rgba(255, 229, 143, 0.6);
   color: var(--gold-glow);
+  box-shadow: 0 0 12px rgba(255, 229, 143, 0.3);
 }
 
 /* ==========================================================================
-   ESCENARIO 3D DEL LIBRO
+   ESCENARIO 3D Y ESTRUCTURA DE 2 HOJAS DEL LIBRO
    ========================================================================== */
 
 .book-stage {
-  perspective: 2000px;
+  perspective: 2500px;
   width: 100%;
+  max-width: 1100px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -151,42 +153,120 @@ html, body {
 
 .book {
   position: relative;
-  width: var(--book-width);
   height: var(--book-height);
   transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Estado Cerrado (Solo se ve la Portada) */
+.book.closed {
+  width: 520px;
+  box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.8), -10px 0 25px rgba(0,0,0,0.5);
   border-radius: var(--border-radius-page);
 }
 
-/* Hojas del Libro */
-.page {
-  position: absolute;
-  top: 0;
-  left: 0;
+.book.closed .book-spread {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.book.closed .book-cover-wrapper {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: var(--border-radius-page);
-  background-color: var(--page-bg-white);
   overflow: hidden;
-  display: none;
-  opacity: 0;
-  transform-origin: left center;
-  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
-  box-shadow: inset -5px 0 15px rgba(0, 0, 0, 0.05), 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: inset -4px 0 10px rgba(0, 0, 0, 0.4);
 }
 
-.page.active-page {
-  display: block;
-  opacity: 1;
-  z-index: 10;
+/* Estado Abierto (Spread de 2 Hojas Simultáneas) */
+.book.open {
+  width: min(var(--book-width), 96vw);
+  box-shadow: 
+    0 30px 60px -15px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(136, 212, 248, 0.15);
+  border-radius: var(--border-radius-page);
+}
+
+.book.open .book-cover-wrapper {
+  display: none;
+}
+
+.book-spread {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: var(--border-radius-page);
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.1);
+  animation: fadeInSpread 0.7s ease-out forwards;
+}
+
+@keyframes fadeInSpread {
+  from {
+    opacity: 0;
+    transform: scale(0.95) rotateY(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+/* Hojas Izquierda y Derecha */
+.page-side {
+  flex: 1;
+  width: 50%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--page-bg-white);
+}
+
+.page-left {
+  border-top-left-radius: var(--border-radius-page);
+  border-bottom-left-radius: var(--border-radius-page);
+  box-shadow: inset -15px 0 25px -10px rgba(0, 0, 0, 0.15);
+}
+
+.page-right {
+  border-top-right-radius: var(--border-radius-page);
+  border-bottom-right-radius: var(--border-radius-page);
+  box-shadow: inset 15px 0 25px -10px rgba(0, 0, 0, 0.15);
+}
+
+/* Lomo y Pliegue Central Realista */
+.book-spine-line {
+  position: absolute;
+  left: calc(50% - 10px);
+  top: 0;
+  width: 20px;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(
+    to right, 
+    rgba(0, 0, 0, 0.22) 0%, 
+    rgba(0, 0, 0, 0.05) 35%, 
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(0, 0, 0, 0.05) 65%, 
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
 }
 
 .page-content {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 40px 35px;
+  padding: 30px 25px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -687,7 +767,7 @@ html, body {
 }
 
 /* ==========================================================================
-   NAVEGACIÓN Y BARRA INFERIOR
+   NAVEGACIÓN Y BARRA INFERIOR DE CONTROLES
    ========================================================================== */
 
 .book-controls {
@@ -696,65 +776,93 @@ html, body {
   justify-content: center;
   gap: 20px;
   width: 100%;
-  max-width: 600px;
+  max-width: 700px;
   margin-top: 15px;
   z-index: 100;
+  flex-wrap: wrap;
 }
 
-.nav-btn {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  padding: 10px 20px;
+.main-action-btn {
+  background: linear-gradient(135deg, rgba(136, 212, 248, 0.25), rgba(179, 136, 255, 0.25));
+  border: 1.5px solid rgba(255, 229, 143, 0.7);
+  color: var(--starlight);
+  padding: 12px 28px;
   border-radius: 30px;
   cursor: pointer;
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 10px;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 229, 143, 0.2);
 }
 
-.nav-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, rgba(136, 212, 248, 0.4), rgba(179, 136, 255, 0.4));
-  border-color: rgba(255, 229, 143, 0.6);
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 25px rgba(136, 212, 248, 0.3);
+.main-action-btn:hover {
+  background: linear-gradient(135deg, rgba(136, 212, 248, 0.45), rgba(179, 136, 255, 0.45));
+  border-color: var(--gold-glow);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 10px 30px rgba(136, 212, 248, 0.4), 0 0 20px var(--gold-glow);
 }
 
-.nav-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.page-indicators {
+/* Badge de Estado del Libro */
+.book-state-badge {
   display: flex;
-  gap: 10px;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 8px 16px;
-  border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 17, 40, 0.6);
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
-.dot {
-  width: 12px;
-  height: 12px;
+.dot-indicator {
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
+  background-color: #ff5252;
+  box-shadow: 0 0 8px #ff5252;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.book.open ~ .book-controls .dot-indicator,
+.book-state-badge.open-state .dot-indicator {
+  background-color: #4caf50;
+  box-shadow: 0 0 8px #4caf50;
+}
+
+/* Switcher de Hojas para Dispositivos Móviles */
+.mobile-page-switcher {
+  display: none;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 5px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.switch-btn {
+  background: transparent;
   border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
-.dot.active {
-  background: var(--gold-glow);
-  box-shadow: 0 0 10px var(--gold-glow);
-  transform: scale(1.25);
+.switch-btn.active {
+  background: linear-gradient(135deg, #48669c, #2a1b4e);
+  color: var(--gold-glow);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* ==========================================================================
@@ -878,23 +986,74 @@ html, body {
    RESPONSIVIDAD Y ADAPTABILIDAD
    ========================================================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   :root {
-    --book-width: 92vw;
-    --book-height: 80vh;
+    --book-height: 620px;
   }
 
-  .app-container {
-    padding: 10px 8px;
+  .book.open {
+    width: 98vw;
   }
 
-  .app-header {
-    padding: 8px 12px;
+  .page-content {
+    padding: 20px 15px;
   }
 
-  .header-badge {
-    font-size: 0.75rem;
-    padding: 4px 10px;
+  .card-1, .card-2, .card-3, .card-4 {
+    width: 47%;
+    height: 165px;
+  }
+
+  .card-5 {
+    width: 75%;
+    height: 175px;
+  }
+}
+
+@media (max-width: 720px) {
+  .book-stage {
+    perspective: 1200px;
+  }
+
+  .book.open {
+    width: 98vw;
+    height: 72vh;
+  }
+
+  .book.closed {
+    width: 92vw;
+    height: 70vh;
+  }
+
+  /* Mostrar Switcher en Móvil cuando el libro está abierto */
+  .book.open ~ .book-controls .mobile-page-switcher {
+    display: flex;
+  }
+
+  .book-spread {
+    position: relative;
+  }
+
+  /* En pantallas móviles, las 2 hojas ocupan el 100% y se pueden alternar */
+  .page-side {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: var(--border-radius-page);
+  }
+
+  .page-side.active-mobile-page {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .book-spine-line {
+    display: none;
   }
 
   .title-line-1 {
@@ -905,34 +1064,9 @@ html, body {
     font-size: 2.4rem;
   }
 
-  .page-content {
-    padding: 25px 20px;
-  }
-
   .message-text {
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     line-height: 1.65;
   }
-
-  .scrapbook-grid {
-    gap: 10px;
-  }
-
-  .card-1, .card-2, .card-3, .card-4 {
-    width: 47%;
-    height: 160px;
-  }
-
-  .card-5 {
-    width: 80%;
-    height: 170px;
-  }
-
-  .nav-label {
-    display: none;
-  }
-  
-  .nav-btn {
-    padding: 10px 15px;
-  }
 }
+

@@ -2,29 +2,69 @@
    LÓGICA JAVASCRIPT - LIBRO CUMPLEAÑOS LUCAS ✨
    ========================================================================== */
 
+// Variable global para YouTube IFrame API
+let ytPlayer = null;
+let ytPlayerReady = false;
+let isMusicPlaying = false;
+
+window.onYouTubeIframeAPIReady = function() {
+  ytPlayer = new YT.Player('ytplayer', {
+    height: '1',
+    width: '1',
+    videoId: 'Hn4YTL_OlUA',
+    playerVars: {
+      'autoplay': 0,
+      'controls': 0,
+      'loop': 1,
+      'playlist': 'Hn4YTL_OlUA',
+      'playsinline': 1
+    },
+    events: {
+      'onReady': () => {
+        ytPlayerReady = true;
+        console.log('YouTube Player listo con canción Hn4YTL_OlUA');
+      },
+      'onStateChange': (e) => {
+        const musicBtn = document.getElementById('musicToggleBtn');
+        if (e.data === YT.PlayerState.PLAYING) {
+          isMusicPlaying = true;
+          if (musicBtn) musicBtn.classList.add('active');
+        } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+          isMusicPlaying = false;
+          if (musicBtn) musicBtn.classList.remove('active');
+        }
+      }
+    }
+  });
+};
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Configuración e Inserción de Elementos
-  const totalPages = 5;
-  let currentPage = 1;
-
-  // Estado de Audio
+  // Estado del Libro y Audio
+  let isBookOpen = false;
   let soundEnabled = true;
-  let musicEnabled = false;
   let audioCtx = null;
-  let musicOscillators = [];
-  let musicInterval = null;
 
-  // Elementos DOM
+  // Elementos DOM del Libro
   const flipBook = document.getElementById('flipBook');
-  const pages = document.querySelectorAll('.page');
-  const dots = document.querySelectorAll('.dot');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
+  const bookCover = document.getElementById('bookCover');
+  const openBookBtn = document.getElementById('openBookBtn');
+  const toggleBookBtn = document.getElementById('toggleBookBtn');
+  const toggleBookLabel = document.getElementById('toggleBookLabel');
+  const bookStateBadge = document.getElementById('bookStateBadge');
+  const stateText = document.getElementById('stateText');
+
+  // Elementos de Control y Audio
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const fullscreenBtn = document.getElementById('fullscreenBtn');
 
-  // Modal
+  // Elementos Móviles
+  const showLeftPageBtn = document.getElementById('showLeftPageBtn');
+  const showRightPageBtn = document.getElementById('showRightPageBtn');
+  const pageLeft = document.getElementById('pageLeft');
+  const pageRight = document.getElementById('pageRight');
+
+  // Modal de Fotos
   const photoModal = document.getElementById('photoModal');
   const modalImg = document.getElementById('modalImg');
   const modalCaption = document.getElementById('modalCaption');
@@ -32,7 +72,177 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalOverlay = document.getElementById('modalOverlay');
 
   /* ==========================================================================
-     1. SISTEMA CANVAS DE ESTRELLAS Y DESTELLOS
+     1. GESTIÓN DE APERTURA Y CIERRE DEL LIBRO (2 HOJAS ABIERTAS)
+     ========================================================================== */
+  function openBook() {
+    isBookOpen = true;
+    flipBook.classList.remove('closed');
+    flipBook.classList.add('open');
+
+    if (toggleBookLabel) toggleBookLabel.textContent = 'Cerrar Libro';
+    if (stateText) stateText.textContent = 'Libro Abierto (2 Hojas)';
+    if (bookStateBadge) bookStateBadge.classList.add('open-state');
+
+    // Inicializar vista móvil por defecto en Hoja de Fotos
+    if (window.innerWidth <= 720) {
+      setMobileActivePage('left');
+    }
+
+    if (soundEnabled) playPageTurnSound();
+
+    // Iniciar música automáticamente en el primer clic de apertura si no está sonando aún
+    if (!isMusicPlaying && ytPlayerReady && ytPlayer) {
+      try {
+        ytPlayer.playVideo();
+      } catch (err) {
+        console.log('Autoplay bloqueado hasta interacción:', err);
+      }
+    }
+  }
+
+  function closeBook() {
+    isBookOpen = false;
+    flipBook.classList.remove('open');
+    flipBook.classList.add('closed');
+
+    if (toggleBookLabel) toggleBookLabel.textContent = 'Abrir Libro';
+    if (stateText) stateText.textContent = 'Libro Cerrado';
+    if (bookStateBadge) bookStateBadge.classList.remove('open-state');
+
+    if (soundEnabled) playPageTurnSound();
+  }
+
+  function toggleBookState() {
+    if (isBookOpen) {
+      closeBook();
+    } else {
+      openBook();
+    }
+  }
+
+  // Event Listeners para Abrir / Cerrar el Libro
+  if (openBookBtn) openBookBtn.addEventListener('click', openBook);
+  if (toggleBookBtn) toggleBookBtn.addEventListener('click', toggleBookState);
+  if (bookCover) {
+    bookCover.addEventListener('click', (e) => {
+      // Evitar que haga doble disparo si se da clic directamente al botón dentro de la portada
+      if (!e.target.closest('#openBookBtn')) {
+        openBook();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     2. MÓVIL: SWITCHER DE HOJAS (FOTOS Y MENSAJE)
+     ========================================================================== */
+  function setMobileActivePage(pageSide) {
+    if (pageSide === 'left') {
+      pageLeft.classList.add('active-mobile-page');
+      pageRight.classList.remove('active-mobile-page');
+      showLeftPageBtn.classList.add('active');
+      showRightPageBtn.classList.remove('active');
+    } else {
+      pageRight.classList.add('active-mobile-page');
+      pageLeft.classList.remove('active-mobile-page');
+      showRightPageBtn.classList.add('active');
+      showLeftPageBtn.classList.remove('active');
+    }
+  }
+
+  if (showLeftPageBtn) {
+    showLeftPageBtn.addEventListener('click', () => {
+      setMobileActivePage('left');
+      if (soundEnabled) playPageTurnSound();
+    });
+  }
+
+  if (showRightPageBtn) {
+    showRightPageBtn.addEventListener('click', () => {
+      setMobileActivePage('right');
+      if (soundEnabled) playPageTurnSound();
+    });
+  }
+
+  /* ==========================================================================
+     3. REPRODUCCIÓN DE MÚSICA Y SONIDO
+     ========================================================================== */
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  // Sonido de papel volteando
+  function playPageTurnSound() {
+    try {
+      const ctx = getAudioContext();
+      const bufferSize = ctx.sampleRate * 0.25;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(800, ctx.currentTime);
+      filter.Q.setValueAtTime(1.5, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.25);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      whiteNoise.start();
+      whiteNoise.stop(ctx.currentTime + 0.25);
+    } catch (err) {
+      // Audio autoejecutado bloqueado
+    }
+  }
+
+  // Toggle para Música de YouTube
+  function toggleYouTubeMusic() {
+    if (!ytPlayer) return;
+
+    if (isMusicPlaying) {
+      ytPlayer.pauseVideo();
+    } else {
+      ytPlayer.playVideo();
+    }
+  }
+
+  soundToggleBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundToggleBtn.classList.toggle('active', soundEnabled);
+  });
+
+  musicToggleBtn.addEventListener('click', toggleYouTubeMusic);
+
+  fullscreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  /* ==========================================================================
+     4. SISTEMA CANVAS DE ESTRELLAS Y DESTELLOS DE FONDO
      ========================================================================== */
   const canvas = document.getElementById('starCanvas');
   const ctx = canvas.getContext('2d');
@@ -67,7 +277,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawCanvas() {
     ctx.clearRect(0, 0, width, height);
 
-    // Dibujar Estrellas
     stars.forEach(s => {
       s.alpha += s.twinkleSpeed;
       if (s.alpha > 1 || s.alpha < 0.2) {
@@ -84,7 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.restore();
     });
 
-    // Dibujar Destellos Dinámicos por movimiento de cursor
     for (let i = sparkles.length - 1; i >= 0; i--) {
       const sp = sparkles[i];
       sp.x += sp.vx;
@@ -114,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initStars();
   drawCanvas();
 
-  // Rastro de destellos al mover el cursor o tocar la pantalla
   function addSparkle(x, y) {
     if (Math.random() > 0.4) return;
     sparkles.push({
@@ -134,241 +341,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ==========================================================================
-     2. NAVEGACIÓN Y VOLTEO DE PÁGINAS (FLIPBOOK)
-     ========================================================================== */
-  function updatePageDisplay(targetPage) {
-    if (targetPage < 1 || targetPage > totalPages) return;
-
-    const previousPage = currentPage;
-    currentPage = targetPage;
-
-    // Sonido de papel al voltear
-    if (soundEnabled && previousPage !== currentPage) {
-      playPageTurnSound();
-    }
-
-    // Actualizar Visibilidad y Animación
-    pages.forEach(page => {
-      const pageNum = parseInt(page.getAttribute('data-page'));
-      page.classList.remove('active-page');
-
-      if (pageNum === currentPage) {
-        page.classList.add('active-page');
-      }
-    });
-
-    // Actualizar Indicadores de Puntos
-    dots.forEach((dot, index) => {
-      if (index + 1 === currentPage) {
-        dot.classList.add('active');
-      } else {
-        dot.classList.remove('active');
-      }
-    });
-
-    // Actualizar Estado de Botones
-    prevBtn.disabled = currentPage === 1;
-    nextBtn.disabled = currentPage === totalPages;
-  }
-
-  // Event Listeners para Botones
-  prevBtn.addEventListener('click', () => {
-    if (currentPage > 1) updatePageDisplay(currentPage - 1);
-  });
-
-  nextBtn.addEventListener('click', () => {
-    if (currentPage < totalPages) updatePageDisplay(currentPage + 1);
-  });
-
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const target = parseInt(dot.getAttribute('data-target'));
-      updatePageDisplay(target);
-    });
-  });
-
-  // Habilitar clic en el prompt de la portada para avanzar
-  const coverPrompt = document.querySelector('.cover-footer-prompt');
-  if (coverPrompt) {
-    coverPrompt.addEventListener('click', () => {
-      updatePageDisplay(2);
-    });
-  }
-
-  // Soporte de Teclado
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === ' ') {
-      if (currentPage < totalPages) updatePageDisplay(currentPage + 1);
-    } else if (e.key === 'ArrowLeft') {
-      if (currentPage > 1) updatePageDisplay(currentPage - 1);
-    }
-  });
-
-  // Gestos de Deslizar (Swipe) para Móviles
-  let touchStartX = 0;
-  let touchEndX = 0;
-
-  flipBook.addEventListener('touchstart', e => {
-    touchStartX = e.changedTouches[0].screenX;
-  }, { passive: true });
-
-  flipBook.addEventListener('touchend', e => {
-    touchEndX = e.changedTouches[0].screenX;
-    handleSwipe();
-  }, { passive: true });
-
-  function handleSwipe() {
-    const diff = touchEndX - touchStartX;
-    if (Math.abs(diff) > 50) {
-      if (diff < 0 && currentPage < totalPages) {
-        // Deslizar a la izquierda -> Siguiente
-        updatePageDisplay(currentPage + 1);
-      } else if (diff > 0 && currentPage > 1) {
-        // Deslizar a la derecha -> Anterior
-        updatePageDisplay(currentPage - 1);
-      }
-    }
-  }
-
-  /* ==========================================================================
-     3. SINTETIZADOR AUDIO WEB (EFECTOS DE SONIDO Y MÚSICA AMBIENTAL)
-     ========================================================================== */
-  function getAudioContext() {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-    return audioCtx;
-  }
-
-  // Sonido de papel volteando usando ruido blanco filtrado
-  function playPageTurnSound() {
-    try {
-      const ctx = getAudioContext();
-      const bufferSize = ctx.sampleRate * 0.25;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = buffer.getChannelData(0);
-
-      for (let i = 0; i < bufferSize; i++) {
-        output[i] = Math.random() * 2 - 1;
-      }
-
-      const whiteNoise = ctx.createBufferSource();
-      whiteNoise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(800, ctx.currentTime);
-      filter.Q.setValueAtTime(1.5, ctx.currentTime);
-      filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.25);
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.3, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-
-      whiteNoise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-
-      whiteNoise.start();
-      whiteNoise.stop(ctx.currentTime + 0.25);
-    } catch (err) {
-      // Ignorar si el navegador bloquea audio autoejecutado
-    }
-  }
-
-  // Música ambiental suave (Synthesizer celestial en tono mayor)
-  function toggleAmbientMusic() {
-    musicEnabled = !musicEnabled;
-    
-    if (musicEnabled) {
-      musicToggleBtn.classList.add('active');
-      startCelestialMusic();
-    } else {
-      musicToggleBtn.classList.remove('active');
-      stopCelestialMusic();
-    }
-  }
-
-  function startCelestialMusic() {
-    try {
-      const ctx = getAudioContext();
-      const chordNotes = [
-        [261.63, 329.63, 392.00, 523.25], // C Major
-        [220.00, 261.63, 329.63, 440.00], // A Minor
-        [174.61, 220.00, 261.63, 349.23], // F Major
-        [196.00, 246.94, 293.66, 392.00]  // G Major
-      ];
-
-      let chordIndex = 0;
-
-      function playChordStep() {
-        if (!musicEnabled) return;
-        const notes = chordNotes[chordIndex];
-        chordIndex = (chordIndex + 1) % chordNotes.length;
-
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-
-          gain.gain.setValueAtTime(0, ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 1);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 3.8);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-
-          osc.start(ctx.currentTime + i * 0.15);
-          osc.stop(ctx.currentTime + 4);
-        });
-      }
-
-      playChordStep();
-      musicInterval = setInterval(playChordStep, 4000);
-    } catch (e) {
-      console.log('Audio init prevented:', e);
-    }
-  }
-
-  function stopCelestialMusic() {
-    if (musicInterval) {
-      clearInterval(musicInterval);
-      musicInterval = null;
-    }
-  }
-
-  // Controles de Audio
-  soundToggleBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    soundToggleBtn.classList.toggle('active', soundEnabled);
-  });
-
-  musicToggleBtn.addEventListener('click', toggleAmbientMusic);
-
-  // Pantalla Completa
-  fullscreenBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    }
-  });
-
-  /* ==========================================================================
-     4. MODAL AMPLIADOR DE FOTOGRAFÍAS
+     5. MODAL AMPLIADOR DE FOTOGRAFÍAS POLAROID
      ========================================================================== */
   const photoCards = document.querySelectorAll('.photo-card');
 
   photoCards.forEach(card => {
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
       const imgPath = card.getAttribute('data-img');
       const captionText = card.querySelector('.photo-caption')?.textContent || 'Recuerdo de Lucas';
 
@@ -394,7 +373,5 @@ document.addEventListener('DOMContentLoaded', () => {
       closeModal();
     }
   });
-
-  // Inicializar estado de botones
-  updatePageDisplay(1);
 });
+

@@ -18,6 +18,11 @@
   <!-- Fondo Estrellado Animado -->
   <canvas id="starCanvas"></canvas>
 
+  <!-- Reproductor Oculto de YouTube para la Música (Hn4YTL_OlUA) -->
+  <div id="ytplayer-container" style="position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;">
+    <div id="ytplayer"></div>
+  </div>
+
   <!-- Contenedor Principal de la Experiencia -->
   <main class="app-container">
     
@@ -25,10 +30,10 @@
     <header class="app-header">
       <div class="header-badge">✨ Álbum de Recuerdos Especial</div>
       <div class="audio-controls">
-        <button id="soundToggleBtn" class="icon-btn" title="Activar/Desactivar Sonido de Páginas">
+        <button id="soundToggleBtn" class="icon-btn active" title="Activar/Desactivar Sonido de Páginas">
           <span class="icon">🔊</span> <span class="btn-text">Efectos</span>
         </button>
-        <button id="musicToggleBtn" class="icon-btn" title="Música de Fondo">
+        <button id="musicToggleBtn" class="icon-btn" title="Música de Fondo (YouTube)">
           <span class="icon">🎵</span> <span class="btn-text">Música</span>
         </button>
         <button id="fullscreenBtn" class="icon-btn" title="Pantalla Completa">
@@ -39,11 +44,11 @@
 
     <!-- Escenario 3D del Libro -->
     <div class="book-stage">
-      <div class="book" id="flipBook">
+      <div class="book closed" id="flipBook">
         
-        <!-- HOJA 1: PORTADA (Lado Frontal) -->
-        <section class="page page-cover-front active-page" data-page="1">
-          <div class="page-content night-cover">
+        <!-- PORTADA CERRADA -->
+        <div class="book-cover-wrapper" id="bookCover">
+          <div class="book-cover-front night-cover">
             <!-- Destellos y Estrellas en Portada -->
             <div class="sparkles-container">
               <span class="sparkle s1">✦</span>
@@ -73,151 +78,145 @@
               </div>
             </div>
             
-            <div class="cover-footer-prompt">
-              <span>Haz clic o desliza para abrir el libro</span>
-              <span class="arrow-icon">➔</span>
+            <div class="cover-footer-prompt" id="openBookBtn">
+              <span>Haz clic para abrir el libro</span>
+              <span class="arrow-icon">📖 ➔</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        <!-- HOJA 2: INTERIOR IZQUIERDO (Lado Posterior de la Portada) -->
-        <section class="page page-inside-left" data-page="2">
-          <div class="page-content blank-page">
-            <!-- Dejado completamente en blanco por especificación -->
-          </div>
-        </section>
-
-        <!-- HOJA 3: PRIMERA PÁGINA - MENSAJE -->
-        <section class="page page-message" data-page="3">
-          <div class="page-content white-minimalist-page">
-            <!-- Adornos sutiles de esquinas y bordes -->
-            <div class="subtle-decor corner-tl">✦ ✧ ✦</div>
-            <div class="subtle-decor corner-tr">✦ ✧ ✦</div>
-            <div class="subtle-decor corner-bl">✧ ✦ ✧</div>
-            <div class="subtle-decor corner-br">✧ ✦ ✧</div>
-            
-            <div class="subtle-sparkle-field">
-              <span class="mini-dot p1"></span>
-              <span class="mini-dot p2"></span>
-              <span class="mini-dot p3"></span>
-              <span class="mini-dot p4"></span>
-              <span class="mini-dot p5"></span>
-              <span class="mini-dot p6"></span>
-              <span class="mini-star st1">✧</span>
-              <span class="mini-star st2">✦</span>
-              <span class="mini-star st3">✧</span>
-            </div>
-
-            <article class="message-container">
-
-              <div class="message-body">
-                <p class="message-text">
-                  Aunque nos conocemos desde el año pasado, siento que en todo este tiempo hemos compartido un montón de cosas y creado recuerdos muy bonitos, desde el inicio me pareciste un chico súper espontáneo y divertido, de esos que hacen que cualquier momento sea más chévere, y ni qué decir de lo inteligente que eres, siempre tienes algo que aportar o alguna ocurrencia que termina haciéndonos reír JAJA, además siempre estás cuando necesito ayuda y eso es algo que valoro muchísimo de ti, con el paso del tiempo te fuiste convirtiendo en un amigo súper especial e importante para mí y me alegra muchísimo haberte conocido, valoro cada momento que hemos compartido, las risas, las locuras, los buenos momentos y también los no tan buenos porque al final todo eso forma parte de nuestra amistad, espero que sigamos sumando muchos más recuerdos y viviendo más momentos juntos, y sobre todo espero que nunca cambies esa forma tan espontánea y divertida que tienes de ser, feliz cumpleaños, espero que la pases increíble, que cumplas muchos años más y que este nuevo año de tu vida venga con muchas cosas buenas, porque te lo mereces.
-                </p>
+        <!-- SPREAD DE 2 HOJAS ABIERTAS (HOJA IZQUIERDA: FOTOS | HOJA DERECHA: TEXTO) -->
+        <div class="book-spread" id="bookSpread">
+          
+          <!-- HOJA IZQUIERDA: FOTOS COLLAGE -->
+          <section class="page-side page-left" id="pageLeft">
+            <div class="page-content scrapbook-photos-page">
+              <!-- Adornos sutiles alrededor del collage -->
+              <div class="photo-decor-bg">
+                <span class="photo-sparkle ps1">✦</span>
+                <span class="photo-sparkle ps2">✨</span>
+                <span class="photo-sparkle ps3">✧</span>
+                <span class="photo-sparkle ps4">★</span>
+                <span class="photo-sparkle ps5">✦</span>
+                <span class="photo-sparkle ps6">✨</span>
               </div>
-              <div class="message-footer">
-                <span class="heart-symbol">💙</span>
+
+              <div class="collage-header">
+                <h2>Momentos & Recuerdos 📸</h2>
               </div>
-            </article>
-          </div>
-        </section>
 
-        <!-- HOJA 4: SEGUNDA PÁGINA - FOTOS COLLAGE -->
-        <section class="page page-photos" data-page="4">
-          <div class="page-content scrapbook-photos-page">
-            <!-- Adornos sutiles alrededor del collage -->
-            <div class="photo-decor-bg">
-              <span class="photo-sparkle ps1">✦</span>
-              <span class="photo-sparkle ps2">✨</span>
-              <span class="photo-sparkle ps3">✧</span>
-              <span class="photo-sparkle ps4">★</span>
-              <span class="photo-sparkle ps5">✦</span>
-              <span class="photo-sparkle ps6">✨</span>
-            </div>
-
-            <div class="collage-header">
-              <h2>Momentos & Recuerdos 📸</h2>
-            </div>
-
-            <div class="scrapbook-grid">
-              <!-- Foto 1 -->
-              <div class="photo-card polaroid card-1" data-img="fotos/A1.jpeg">
-                <div class="tape tape-top-left"></div>
-                <div class="photo-wrapper">
-                  <img src="fotos/A1.jpeg" alt="Recuerdo de Lucas 1" loading="lazy">
+              <div class="scrapbook-grid">
+                <!-- Foto 1 -->
+                <div class="photo-card polaroid card-1" data-img="fotos/A1.jpeg">
+                  <div class="tape tape-top-left"></div>
+                  <div class="photo-wrapper">
+                    <img src="fotos/A1.jpeg" alt="Recuerdo de Lucas 1" loading="lazy">
+                  </div>
+                  <div class="photo-caption">Recuerdos Chéveres ✨</div>
                 </div>
-                <div class="photo-caption">Recuerdos Chéveres ✨</div>
-              </div>
 
-              <!-- Foto 2 -->
-              <div class="photo-card polaroid card-2" data-img="fotos/A2.jpeg">
-                <div class="tape tape-top-right"></div>
-                <div class="photo-wrapper">
-                  <img src="fotos/A2.jpeg" alt="Recuerdo de Lucas 2" loading="lazy">
+                <!-- Foto 2 -->
+                <div class="photo-card polaroid card-2" data-img="fotos/A2.jpeg">
+                  <div class="tape tape-top-right"></div>
+                  <div class="photo-wrapper">
+                    <img src="fotos/A2.jpeg" alt="Recuerdo de Lucas 2" loading="lazy">
+                  </div>
+                  <div class="photo-caption">Grandes Momentos 💫</div>
                 </div>
-                <div class="photo-caption">Grandes Momentos 💫</div>
-              </div>
 
-              <!-- Foto 3 -->
-              <div class="photo-card polaroid card-3" data-img="fotos/A3.jpeg">
-                <div class="tape tape-bottom-right"></div>
-                <div class="photo-wrapper">
-                  <img src="fotos/A3.jpeg" alt="Recuerdo de Lucas 3" loading="lazy">
+                <!-- Foto 3 -->
+                <div class="photo-card polaroid card-3" data-img="fotos/A3.jpeg">
+                  <div class="tape tape-bottom-right"></div>
+                  <div class="photo-wrapper">
+                    <img src="fotos/A3.jpeg" alt="Recuerdo de Lucas 3" loading="lazy">
+                  </div>
+                  <div class="photo-caption">Risas & Locuras 😄</div>
                 </div>
-                <div class="photo-caption">Risas & Locuras 😄</div>
-              </div>
 
-              <!-- Foto 4 -->
-              <div class="photo-card polaroid card-4" data-img="fotos/A4.jpeg">
-                <div class="tape tape-top-center"></div>
-                <div class="photo-wrapper">
-                  <img src="fotos/A4.jpeg" alt="Recuerdo de Lucas 4" loading="lazy">
+                <!-- Foto 4 -->
+                <div class="photo-card polaroid card-4" data-img="fotos/A4.jpeg">
+                  <div class="tape tape-top-center"></div>
+                  <div class="photo-wrapper">
+                    <img src="fotos/A4.jpeg" alt="Recuerdo de Lucas 4" loading="lazy">
+                  </div>
+                  <div class="photo-caption">Inolvidable 🌟</div>
                 </div>
-                <div class="photo-caption">Inolvidable 🌟</div>
-              </div>
 
-              <!-- Foto 5 -->
-              <div class="photo-card polaroid card-5" data-img="fotos/A5.jpeg">
-                <div class="tape tape-bottom-left"></div>
-                <div class="photo-wrapper">
-                  <img src="fotos/A5.jpeg" alt="Recuerdo de Lucas 5" loading="lazy">
+                <!-- Foto 5 -->
+                <div class="photo-card polaroid card-5" data-img="fotos/A5.jpeg">
+                  <div class="tape tape-bottom-left"></div>
+                  <div class="photo-wrapper">
+                    <img src="fotos/A5.jpeg" alt="Recuerdo de Lucas 5" loading="lazy">
+                  </div>
+                  <div class="photo-caption">Nuestra Amistad 💙</div>
                 </div>
-                <div class="photo-caption">Nuestra Amistad 💙</div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <!-- HOJA 5: TAPA FINAL (Contraportada) -->
-        <section class="page page-cover-back" data-page="5">
-          <div class="page-content clean-back-cover">
-            <!-- Totalmente limpia y elegante -->
-            <div class="back-cover-subtle-star">✧</div>
-          </div>
-        </section>
+          <!-- LOMO CENTRAL Y PLIEGUE DEL LIBRO -->
+          <div class="book-spine-line"></div>
+
+          <!-- HOJA DERECHA: MENSAJE DE CUMPLEAÑOS -->
+          <section class="page-side page-right" id="pageRight">
+            <div class="page-content white-minimalist-page">
+              <!-- Adornos sutiles de esquinas y bordes -->
+              <div class="subtle-decor corner-tl">✦ ✧ ✦</div>
+              <div class="subtle-decor corner-tr">✦ ✧ ✦</div>
+              <div class="subtle-decor corner-bl">✧ ✦ ✧</div>
+              <div class="subtle-decor corner-br">✧ ✦ ✧</div>
+              
+              <div class="subtle-sparkle-field">
+                <span class="mini-dot p1"></span>
+                <span class="mini-dot p2"></span>
+                <span class="mini-dot p3"></span>
+                <span class="mini-dot p4"></span>
+                <span class="mini-dot p5"></span>
+                <span class="mini-dot p6"></span>
+                <span class="mini-star st1">✧</span>
+                <span class="mini-star st2">✦</span>
+                <span class="mini-star st3">✧</span>
+              </div>
+
+              <article class="message-container">
+                <div class="message-header">
+                  <h2 class="message-badge">✦ MENSAJE ESPECIAL ✦</h2>
+                </div>
+
+                <div class="message-body">
+                  <p class="message-text">
+                    Aunque nos conocemos desde el año pasado, siento que en todo este tiempo hemos compartido un montón de cosas y creado recuerdos muy bonitos, desde el inicio me pareciste un chico súper espontáneo y divertido, de esos que hacen que cualquier momento sea más chévere, y ni qué decir de lo inteligente que eres, siempre tienes algo que aportar o alguna ocurrencia que termina haciéndonos reír JAJA, además siempre estás cuando necesito ayuda y eso es algo que valoro muchísimo de ti, con el paso del tiempo te fuiste convirtiendo en un amigo súper especial e importante para mí y me alegra muchísimo haberte conocido, valoro cada momento que hemos compartido, las risas, las locuras, los buenos momentos y también los no tan buenos porque al final todo eso forma parte de nuestra amistad, espero que sigamos sumando muchos más recuerdos y viviendo más momentos juntos, y sobre todo espero que nunca cambies esa forma tan espontánea y divertida que tienes de ser, feliz cumpleaños, espero que la pases increíble, que cumplas muchos años más y que este nuevo año de tu vida venga con muchas cosas buenas, porque te lo mereces.
+                  </p>
+                </div>
+                <div class="message-footer">
+                  <span class="heart-symbol">💙</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+        </div>
 
       </div>
     </div>
 
     <!-- Navegación del Libro -->
     <nav class="book-controls">
-      <button id="prevBtn" class="nav-btn prev-btn" aria-label="Página Anterior">
-        <span class="nav-arrow">❮</span>
-        <span class="nav-label">Anterior</span>
+      <button id="toggleBookBtn" class="nav-btn main-action-btn">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label" id="toggleBookLabel">Abrir Libro</span>
       </button>
 
-      <div class="page-indicators" id="pageIndicators">
-        <button class="dot active" data-target="1" title="Portada"></button>
-        <button class="dot" data-target="2" title="Lado Izquierdo"></button>
-        <button class="dot" data-target="3" title="Mensaje"></button>
-        <button class="dot" data-target="4" title="Fotos"></button>
-        <button class="dot" data-target="5" title="Contraportada"></button>
+      <!-- Selector de Hojas para Pantallas Pequeñas/Móviles -->
+      <div class="mobile-page-switcher" id="mobilePageSwitcher">
+        <button id="showLeftPageBtn" class="switch-btn active" title="Hoja Izquierda: Fotos">📸 Fotos</button>
+        <button id="showRightPageBtn" class="switch-btn" title="Hoja Derecha: Mensaje">✍️ Mensaje</button>
       </div>
 
-      <button id="nextBtn" class="nav-btn next-btn" aria-label="Página Siguiente">
-        <span class="nav-label">Siguiente</span>
-        <span class="nav-arrow">❯</span>
-      </button>
+      <div class="book-state-badge" id="bookStateBadge">
+        <span class="dot-indicator"></span>
+        <span id="stateText">Libro Cerrado</span>
+      </div>
     </nav>
   </main>
 
@@ -231,6 +230,8 @@
     </div>
   </div>
 
+  <!-- API IFrame de YouTube -->
+  <script src="https://www.youtube.com/iframe_api"></script>
   <!-- JavaScript Principal -->
   <script src="script.js"></script>
 </body>
