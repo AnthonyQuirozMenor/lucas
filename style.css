@@ -161,15 +161,23 @@ html, body {
   align-items: center;
 }
 
-/* Estado 1: Portada (1 Sola Hoja) */
+/* Reglas Base para Ocultar Hijos Inactivos */
+.book-cover-wrapper,
+.book-spread,
+.book-back-cover-wrapper {
+  display: none !important;
+}
+
+/* Estado 1: Portada Única (1 Sola Hoja Centrada) */
 .book.state-cover {
-  width: 520px;
+  width: 520px !important;
+  max-width: 92vw;
   box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.8), -10px 0 25px rgba(0,0,0,0.5);
   border-radius: var(--border-radius-page);
 }
 
 .book.state-cover .book-cover-wrapper {
-  display: block;
+  display: block !important;
   width: 100%;
   height: 100%;
   border-radius: var(--border-radius-page);
@@ -177,29 +185,17 @@ html, body {
   box-shadow: inset -4px 0 10px rgba(0, 0, 0, 0.4);
 }
 
-.book.state-cover .book-spread,
-.book.state-cover .book-back-cover-wrapper {
-  display: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Estado 2: Libro Abierto (Spread de 2 Hojas Simultáneas) */
 .book.state-open {
-  width: min(var(--book-width), 96vw);
+  width: min(var(--book-width), 96vw) !important;
   box-shadow: 
     0 30px 60px -15px rgba(0, 0, 0, 0.8),
     0 0 30px rgba(136, 212, 248, 0.15);
   border-radius: var(--border-radius-page);
 }
 
-.book.state-open .book-cover-wrapper,
-.book.state-open .book-back-cover-wrapper {
-  display: none;
-}
-
 .book.state-open .book-spread {
-  display: flex;
+  display: flex !important;
   flex-direction: row;
   width: 100%;
   height: 100%;
@@ -213,20 +209,14 @@ html, body {
 
 /* Estado 3: Contraportada Cerrada (1 Sola Hoja al Final) */
 .book.state-back-cover {
-  width: 520px;
+  width: 520px !important;
+  max-width: 92vw;
   box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.8), 10px 0 25px rgba(0,0,0,0.5);
   border-radius: var(--border-radius-page);
 }
 
-.book.state-back-cover .book-cover-wrapper,
-.book.state-back-cover .book-spread {
-  display: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .book.state-back-cover .book-back-cover-wrapper {
-  display: block;
+  display: block !important;
   width: 100%;
   height: 100%;
   border-radius: var(--border-radius-page);

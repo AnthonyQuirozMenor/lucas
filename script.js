@@ -95,6 +95,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Permitir avanzar a la contraportada al hacer clic en el texto o fondo de la hoja derecha
+  const bookSpread = document.getElementById('bookSpread');
+  if (bookSpread) {
+    bookSpread.addEventListener('click', (e) => {
+      // Solo avanzar a contraportada si no se hizo clic en una foto polaroid
+      if (!e.target.closest('.photo-card')) {
+        if (bookState === 'open') {
+          updateBookState('back-cover');
+        }
+      }
+    });
+  }
+
   /* ==========================================================================
      2. MÓVIL: SWITCHER DE HOJAS (FOTOS Y MENSAJE)
      ========================================================================== */
