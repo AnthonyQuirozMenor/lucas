@@ -209,6 +209,21 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', handleFirstUserInteraction);
   document.addEventListener('touchstart', handleFirstUserInteraction);
 
+  // Evento de Pantalla Completa
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+  }
+
   /* ==========================================================================
      4. SISTEMA CANVAS DE ESTRELLAS Y DESTELLOS DE FONDO
      ========================================================================== */

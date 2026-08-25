@@ -62,6 +62,39 @@ html, body {
   pointer-events: none;
 }
 
+/* Botón Flotante de Pantalla Completa */
+.fullscreen-control-wrapper {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+}
+
+.fullscreen-btn {
+  background: rgba(15, 17, 40, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--starlight);
+  padding: 8px 16px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.fullscreen-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: var(--gold-glow);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(136, 212, 248, 0.3);
+}
+
 /* Contenedor de la Aplicación */
 .app-container {
   position: relative;
