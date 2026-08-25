@@ -18,10 +18,8 @@
   <!-- Fondo Estrellado Animado -->
   <canvas id="starCanvas"></canvas>
 
-  <!-- Reproductor Oculto de YouTube para la Música (Hn4YTL_OlUA) -->
-  <div id="ytplayer-container" style="position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;">
-    <div id="ytplayer"></div>
-  </div>
+  <!-- Audio Local de Fondo -->
+  <audio id="bgMusic" src="audio/flawed_mangoes_-_killswitch_lullaby.wav" loop preload="auto"></audio>
 
   <!-- Contenedor Principal de la Experiencia -->
   <main class="app-container">
@@ -33,7 +31,7 @@
         <button id="soundToggleBtn" class="icon-btn active" title="Activar/Desactivar Sonido de Páginas">
           <span class="icon">🔊</span> <span class="btn-text">Efectos</span>
         </button>
-        <button id="musicToggleBtn" class="icon-btn" title="Música de Fondo (YouTube)">
+        <button id="musicToggleBtn" class="icon-btn" title="Música de Fondo">
           <span class="icon">🎵</span> <span class="btn-text">Música</span>
         </button>
         <button id="fullscreenBtn" class="icon-btn" title="Pantalla Completa">
@@ -44,9 +42,9 @@
 
     <!-- Escenario 3D del Libro -->
     <div class="book-stage">
-      <div class="book closed" id="flipBook">
+      <div class="book state-cover" id="flipBook">
         
-        <!-- PORTADA CERRADA -->
+        <!-- ESTADO 1: PORTADA CERRADA (1 SOLA HOJA) -->
         <div class="book-cover-wrapper" id="bookCover">
           <div class="book-cover-front night-cover">
             <!-- Destellos y Estrellas en Portada -->
@@ -85,7 +83,7 @@
           </div>
         </div>
 
-        <!-- SPREAD DE 2 HOJAS ABIERTAS (HOJA IZQUIERDA: FOTOS | HOJA DERECHA: TEXTO) -->
+        <!-- ESTADO 2: SPREAD DE 2 HOJAS ABIERTAS (HOJA IZQUIERDA: FOTOS | HOJA DERECHA: TEXTO) -->
         <div class="book-spread" id="bookSpread">
           
           <!-- HOJA IZQUIERDA: FOTOS COLLAGE -->
@@ -188,13 +186,34 @@
                     Aunque nos conocemos desde el año pasado, siento que en todo este tiempo hemos compartido un montón de cosas y creado recuerdos muy bonitos, desde el inicio me pareciste un chico súper espontáneo y divertido, de esos que hacen que cualquier momento sea más chévere, y ni qué decir de lo inteligente que eres, siempre tienes algo que aportar o alguna ocurrencia que termina haciéndonos reír JAJA, además siempre estás cuando necesito ayuda y eso es algo que valoro muchísimo de ti, con el paso del tiempo te fuiste convirtiendo en un amigo súper especial e importante para mí y me alegra muchísimo haberte conocido, valoro cada momento que hemos compartido, las risas, las locuras, los buenos momentos y también los no tan buenos porque al final todo eso forma parte de nuestra amistad, espero que sigamos sumando muchos más recuerdos y viviendo más momentos juntos, y sobre todo espero que nunca cambies esa forma tan espontánea y divertida que tienes de ser, feliz cumpleaños, espero que la pases increíble, que cumplas muchos años más y que este nuevo año de tu vida venga con muchas cosas buenas, porque te lo mereces.
                   </p>
                 </div>
-                <div class="message-footer">
+                
+                <!-- Dedicatoria de Treysi -->
+                <div class="message-signature">
+                  <p class="signature-text">Con cariño de parte de Treysi</p>
                   <span class="heart-symbol">💙</span>
                 </div>
               </article>
             </div>
           </section>
 
+        </div>
+
+        <!-- ESTADO 3: CONTRAPORTADA CERRADA (1 SOLA HOJA AL FINAL) -->
+        <div class="book-back-cover-wrapper" id="bookBackCover">
+          <div class="page-content clean-back-cover">
+            <div class="back-cover-content">
+              <div class="back-cover-star">✧</div>
+              <h2 class="back-cover-title">¡Feliz Cumpleaños Lucas!</h2>
+              <div class="back-cover-signature">
+                <p>Con cariño de parte de Treysi</p>
+                <span class="heart-symbol">💙</span>
+              </div>
+              <button id="reopenBookBtn" class="nav-btn reopen-btn">
+                <span>Volver a Abrir</span>
+                <span>📖</span>
+              </button>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -215,7 +234,7 @@
 
       <div class="book-state-badge" id="bookStateBadge">
         <span class="dot-indicator"></span>
-        <span id="stateText">Libro Cerrado</span>
+        <span id="stateText">Portada (1 Hoja)</span>
       </div>
     </nav>
   </main>
@@ -230,8 +249,6 @@
     </div>
   </div>
 
-  <!-- API IFrame de YouTube -->
-  <script src="https://www.youtube.com/iframe_api"></script>
   <!-- JavaScript Principal -->
   <script src="script.js"></script>
 </body>

@@ -2,46 +2,11 @@
    LÓGICA JAVASCRIPT - LIBRO CUMPLEAÑOS LUCAS ✨
    ========================================================================== */
 
-// Variable global para YouTube IFrame API
-let ytPlayer = null;
-let ytPlayerReady = false;
-let isMusicPlaying = false;
-
-window.onYouTubeIframeAPIReady = function() {
-  ytPlayer = new YT.Player('ytplayer', {
-    height: '1',
-    width: '1',
-    videoId: 'Hn4YTL_OlUA',
-    playerVars: {
-      'autoplay': 0,
-      'controls': 0,
-      'loop': 1,
-      'playlist': 'Hn4YTL_OlUA',
-      'playsinline': 1
-    },
-    events: {
-      'onReady': () => {
-        ytPlayerReady = true;
-        console.log('YouTube Player listo con canción Hn4YTL_OlUA');
-      },
-      'onStateChange': (e) => {
-        const musicBtn = document.getElementById('musicToggleBtn');
-        if (e.data === YT.PlayerState.PLAYING) {
-          isMusicPlaying = true;
-          if (musicBtn) musicBtn.classList.add('active');
-        } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
-          isMusicPlaying = false;
-          if (musicBtn) musicBtn.classList.remove('active');
-        }
-      }
-    }
-  });
-};
-
 document.addEventListener('DOMContentLoaded', () => {
-  // Estado del Libro y Audio
-  let isBookOpen = false;
+  // Estados del Libro: 'cover' (Portada 1 Hoja) -> 'open' (Abierto 2 Hojas) -> 'back-cover' (Contraportada 1 Hoja)
+  let bookState = 'cover';
   let soundEnabled = true;
+  let musicEnabled = false;
   let audioCtx = null;
 
   // Elementos DOM del Libro
@@ -52,8 +17,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggleBookLabel = document.getElementById('toggleBookLabel');
   const bookStateBadge = document.getElementById('bookStateBadge');
   const stateText = document.getElementById('stateText');
+  const reopenBookBtn = document.getElementById('reopenBookBtn');
 
-  // Elementos de Control y Audio
+  // Elementos de Audio
+  const bgMusic = document.getElementById('bgMusic');
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const fullscreenBtn = document.getElementById('fullscreenBtn');
@@ -72,62 +39,58 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalOverlay = document.getElementById('modalOverlay');
 
   /* ==========================================================================
-     1. GESTIÓN DE APERTURA Y CIERRE DEL LIBRO (2 HOJAS ABIERTAS)
+     1. NAVEGACIÓN Y MAQUINA DE ESTADOS DEL LIBRO
      ========================================================================== */
-  function openBook() {
-    isBookOpen = true;
-    flipBook.classList.remove('closed');
-    flipBook.classList.add('open');
+  function updateBookState(newState) {
+    bookState = newState;
+    flipBook.className = `book state-${bookState}`;
 
-    if (toggleBookLabel) toggleBookLabel.textContent = 'Cerrar Libro';
-    if (stateText) stateText.textContent = 'Libro Abierto (2 Hojas)';
-    if (bookStateBadge) bookStateBadge.classList.add('open-state');
+    if (bookState === 'cover') {
+      if (toggleBookLabel) toggleBookLabel.textContent = 'Abrir Libro';
+      if (stateText) stateText.textContent = 'Portada (1 Hoja)';
+      if (bookStateBadge) bookStateBadge.classList.remove('open-state');
+    } else if (bookState === 'open') {
+      if (toggleBookLabel) toggleBookLabel.textContent = 'Cerrar Libro';
+      if (stateText) stateText.textContent = 'Libro Abierto (2 Hojas)';
+      if (bookStateBadge) bookStateBadge.classList.add('open-state');
 
-    // Inicializar vista móvil por defecto en Hoja de Fotos
-    if (window.innerWidth <= 720) {
-      setMobileActivePage('left');
-    }
-
-    if (soundEnabled) playPageTurnSound();
-
-    // Iniciar música automáticamente en el primer clic de apertura si no está sonando aún
-    if (!isMusicPlaying && ytPlayerReady && ytPlayer) {
-      try {
-        ytPlayer.playVideo();
-      } catch (err) {
-        console.log('Autoplay bloqueado hasta interacción:', err);
+      // Inicializar vista móvil en Hoja de Fotos por defecto
+      if (window.innerWidth <= 720) {
+        setMobileActivePage('left');
       }
+
+      // Iniciar música automáticamente al abrir por primera vez
+      if (!musicEnabled) {
+        startBackgroundMusic();
+      }
+    } else if (bookState === 'back-cover') {
+      if (toggleBookLabel) toggleBookLabel.textContent = 'Volver a Abrir';
+      if (stateText) stateText.textContent = 'Libro Cerrado';
+      if (bookStateBadge) bookStateBadge.classList.remove('open-state');
     }
-  }
-
-  function closeBook() {
-    isBookOpen = false;
-    flipBook.classList.remove('open');
-    flipBook.classList.add('closed');
-
-    if (toggleBookLabel) toggleBookLabel.textContent = 'Abrir Libro';
-    if (stateText) stateText.textContent = 'Libro Cerrado';
-    if (bookStateBadge) bookStateBadge.classList.remove('open-state');
 
     if (soundEnabled) playPageTurnSound();
   }
 
-  function toggleBookState() {
-    if (isBookOpen) {
-      closeBook();
+  function handleMainAction() {
+    if (bookState === 'cover') {
+      updateBookState('open');
+    } else if (bookState === 'open') {
+      updateBookState('back-cover');
     } else {
-      openBook();
+      updateBookState('open');
     }
   }
 
   // Event Listeners para Abrir / Cerrar el Libro
-  if (openBookBtn) openBookBtn.addEventListener('click', openBook);
-  if (toggleBookBtn) toggleBookBtn.addEventListener('click', toggleBookState);
+  if (openBookBtn) openBookBtn.addEventListener('click', () => updateBookState('open'));
+  if (toggleBookBtn) toggleBookBtn.addEventListener('click', handleMainAction);
+  if (reopenBookBtn) reopenBookBtn.addEventListener('click', () => updateBookState('open'));
+
   if (bookCover) {
     bookCover.addEventListener('click', (e) => {
-      // Evitar que haga doble disparo si se da clic directamente al botón dentro de la portada
       if (!e.target.closest('#openBookBtn')) {
-        openBook();
+        updateBookState('open');
       }
     });
   }
@@ -164,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     3. REPRODUCCIÓN DE MÚSICA Y SONIDO
+     3. CONTROL DE MÚSICA LOCAL Y EFECTOS DE SONIDO
      ========================================================================== */
   function getAudioContext() {
     if (!audioCtx) {
@@ -209,37 +172,58 @@ document.addEventListener('DOMContentLoaded', () => {
       whiteNoise.start();
       whiteNoise.stop(ctx.currentTime + 0.25);
     } catch (err) {
-      // Audio autoejecutado bloqueado
+      // Audio autoejecutado bloqueado por el navegador
     }
   }
 
-  // Toggle para Música de YouTube
-  function toggleYouTubeMusic() {
-    if (!ytPlayer) return;
+  // Control de Música de Fondo (flawed_mangoes_-_killswitch_lullaby.wav)
+  function startBackgroundMusic() {
+    if (!bgMusic) return;
+    bgMusic.play().then(() => {
+      musicEnabled = true;
+      if (musicToggleBtn) musicToggleBtn.classList.add('active');
+    }).catch(err => {
+      console.log('Reproducción de audio bloqueada hasta interacción del usuario:', err);
+    });
+  }
 
-    if (isMusicPlaying) {
-      ytPlayer.pauseVideo();
+  function pauseBackgroundMusic() {
+    if (!bgMusic) return;
+    bgMusic.pause();
+    musicEnabled = false;
+    if (musicToggleBtn) musicToggleBtn.classList.remove('active');
+  }
+
+  function toggleBackgroundMusic() {
+    if (musicEnabled) {
+      pauseBackgroundMusic();
     } else {
-      ytPlayer.playVideo();
+      startBackgroundMusic();
     }
   }
 
-  soundToggleBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-    soundToggleBtn.classList.toggle('active', soundEnabled);
-  });
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.classList.toggle('active', soundEnabled);
+    });
+  }
 
-  musicToggleBtn.addEventListener('click', toggleYouTubeMusic);
+  if (musicToggleBtn) {
+    musicToggleBtn.addEventListener('click', toggleBackgroundMusic);
+  }
 
-  fullscreenBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
       }
-    }
-  });
+    });
+  }
 
   /* ==========================================================================
      4. SISTEMA CANVAS DE ESTRELLAS Y DESTELLOS DE FONDO
@@ -365,8 +349,8 @@ document.addEventListener('DOMContentLoaded', () => {
     photoModal.setAttribute('aria-hidden', 'true');
   }
 
-  modalCloseBtn.addEventListener('click', closeModal);
-  modalOverlay.addEventListener('click', closeModal);
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
+  if (modalOverlay) modalOverlay.addEventListener('click', closeModal);
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && photoModal.classList.contains('active')) {
@@ -374,4 +358,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
 
