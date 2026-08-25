@@ -429,15 +429,14 @@ html, body {
 }
 
 .title-line-2 {
-  font-family: var(--font-heading);
-  font-size: 3.5rem;
-  letter-spacing: 5px;
-  text-transform: uppercase;
+  font-family: var(--font-script);
+  font-size: 3.8rem;
+  font-weight: 400;
   background: linear-gradient(135deg, #ffffff 0%, var(--gold-glow) 50%, var(--celeste-glow) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 15px rgba(255, 229, 143, 0.4));
-  margin-top: 10px;
+  margin-top: 5px;
 }
 
 .title-decor {
