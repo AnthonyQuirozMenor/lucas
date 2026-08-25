@@ -24,29 +24,13 @@
   <!-- Contenedor Principal de la Experiencia -->
   <main class="app-container">
     
-    <!-- Encabezado / Barra Superior -->
-    <header class="app-header">
-      <div class="header-badge">✨ Álbum de Recuerdos Especial</div>
-      <div class="audio-controls">
-        <button id="soundToggleBtn" class="icon-btn active" title="Activar/Desactivar Sonido de Páginas">
-          <span class="icon">🔊</span> <span class="btn-text">Efectos</span>
-        </button>
-        <button id="musicToggleBtn" class="icon-btn" title="Música de Fondo">
-          <span class="icon">🎵</span> <span class="btn-text">Música</span>
-        </button>
-        <button id="fullscreenBtn" class="icon-btn" title="Pantalla Completa">
-          <span class="icon">⛶</span>
-        </button>
-      </div>
-    </header>
-
     <!-- Escenario 3D del Libro -->
     <div class="book-stage">
       <div class="book state-cover" id="flipBook">
         
         <!-- ESTADO 1: PORTADA CERRADA (1 SOLA HOJA) -->
         <div class="book-cover-wrapper" id="bookCover">
-          <div class="book-cover-front night-cover">
+          <div class="book-cover-front night-cover page-content">
             <!-- Destellos y Estrellas en Portada -->
             <div class="sparkles-container">
               <span class="sparkle s1">✦</span>

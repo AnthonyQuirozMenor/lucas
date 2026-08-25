@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ==========================================================================
-     3. CONTROL DE MÚSICA LOCAL Y EFECTOS DE SONIDO
+     3. CONTROL DE MÚSICA CONTINUA Y EFECTOS DE SONIDO DE PÁGINA
      ========================================================================== */
   function getAudioContext() {
     if (!audioCtx) {
@@ -172,58 +172,29 @@ document.addEventListener('DOMContentLoaded', () => {
       whiteNoise.start();
       whiteNoise.stop(ctx.currentTime + 0.25);
     } catch (err) {
-      // Audio autoejecutado bloqueado por el navegador
+      // Ignorar bloqueos de audio autoejecutado
     }
   }
 
-  // Control de Música de Fondo (flawed_mangoes_-_killswitch_lullaby.wav)
+  // Iniciar Música de Fondo Automáticamente con la primera interacción
   function startBackgroundMusic() {
     if (!bgMusic) return;
     bgMusic.play().then(() => {
       musicEnabled = true;
-      if (musicToggleBtn) musicToggleBtn.classList.add('active');
     }).catch(err => {
-      console.log('Reproducción de audio bloqueada hasta interacción del usuario:', err);
+      // El navegador requerirá un clic en la pantalla para iniciar audio
     });
   }
 
-  function pauseBackgroundMusic() {
-    if (!bgMusic) return;
-    bgMusic.pause();
-    musicEnabled = false;
-    if (musicToggleBtn) musicToggleBtn.classList.remove('active');
-  }
+  // Activar música de fondo en cualquier clic o toque inicial en la pantalla
+  const handleFirstUserInteraction = () => {
+    startBackgroundMusic();
+    document.removeEventListener('click', handleFirstUserInteraction);
+    document.removeEventListener('touchstart', handleFirstUserInteraction);
+  };
 
-  function toggleBackgroundMusic() {
-    if (musicEnabled) {
-      pauseBackgroundMusic();
-    } else {
-      startBackgroundMusic();
-    }
-  }
-
-  if (soundToggleBtn) {
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundToggleBtn.classList.toggle('active', soundEnabled);
-    });
-  }
-
-  if (musicToggleBtn) {
-    musicToggleBtn.addEventListener('click', toggleBackgroundMusic);
-  }
-
-  if (fullscreenBtn) {
-    fullscreenBtn.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
-        }
-      }
-    });
-  }
+  document.addEventListener('click', handleFirstUserInteraction);
+  document.addEventListener('touchstart', handleFirstUserInteraction);
 
   /* ==========================================================================
      4. SISTEMA CANVAS DE ESTRELLAS Y DESTELLOS DE FONDO
