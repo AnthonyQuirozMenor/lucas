@@ -83,27 +83,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Event Listeners para Abrir / Cerrar el Libro
-  if (openBookBtn) openBookBtn.addEventListener('click', () => updateBookState('open'));
-  if (toggleBookBtn) toggleBookBtn.addEventListener('click', handleMainAction);
-  if (reopenBookBtn) reopenBookBtn.addEventListener('click', () => updateBookState('open'));
+  if (openBookBtn) openBookBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    updateBookState('open');
+  });
+
+  if (toggleBookBtn) toggleBookBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleMainAction();
+  });
+
+  if (reopenBookBtn) reopenBookBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    updateBookState('open');
+  });
 
   if (bookCover) {
     bookCover.addEventListener('click', (e) => {
-      if (!e.target.closest('#openBookBtn')) {
-        updateBookState('open');
-      }
+      e.stopPropagation();
+      updateBookState('open');
     });
   }
 
-  // Permitir avanzar a la contraportada al hacer clic en el texto o fondo de la hoja derecha
-  const bookSpread = document.getElementById('bookSpread');
-  if (bookSpread) {
-    bookSpread.addEventListener('click', (e) => {
-      // Solo avanzar a contraportada si no se hizo clic en una foto polaroid
-      if (!e.target.closest('.photo-card')) {
-        if (bookState === 'open') {
-          updateBookState('back-cover');
-        }
+  // Permitir avanzar entre estados al hacer clic sobre el libro
+  if (flipBook) {
+    flipBook.addEventListener('click', (e) => {
+      // Ignorar clics dentro del modal o tarjetas polaroid
+      if (e.target.closest('.photo-card') || e.target.closest('.modal') || e.target.closest('.nav-btn')) return;
+
+      if (bookState === 'cover') {
+        updateBookState('open');
+      } else if (bookState === 'open') {
+        updateBookState('back-cover');
+      } else if (bookState === 'back-cover') {
+        updateBookState('open');
       }
     });
   }
@@ -214,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function toggleFullscreen(e) {
     if (e) {
-      e.preventDefault();
       e.stopPropagation();
     }
     const doc = document;
@@ -237,15 +249,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!fullscreenElement && !document.body.classList.contains('is-pseudo-fullscreen')) {
       if (requestFS) {
-        requestFS.call(docEl).catch(() => {
-          document.body.classList.add('is-pseudo-fullscreen');
-        });
+        try {
+          const res = requestFS.call(docEl);
+          if (res && res.catch) {
+            res.catch(() => {
+              document.body.classList.toggle('is-pseudo-fullscreen');
+            });
+          }
+        } catch (err) {
+          document.body.classList.toggle('is-pseudo-fullscreen');
+        }
       } else {
-        document.body.classList.add('is-pseudo-fullscreen');
+        document.body.classList.toggle('is-pseudo-fullscreen');
       }
     } else {
       if (fullscreenElement && exitFS) {
-        exitFS.call(doc).catch(() => {});
+        try {
+          exitFS.call(doc).catch(() => {});
+        } catch (err) {}
       }
       document.body.classList.remove('is-pseudo-fullscreen');
     }
@@ -253,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (fullscreenBtn) {
     fullscreenBtn.addEventListener('click', toggleFullscreen);
-    fullscreenBtn.addEventListener('touchstart', toggleFullscreen, { passive: false });
   }
 
   /* ==========================================================================

@@ -204,6 +204,7 @@ body.is-pseudo-fullscreen .app-container {
   display: flex;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
 }
 
 /* Reglas Base para Ocultar Hijos Inactivos */
@@ -219,6 +220,7 @@ body.is-pseudo-fullscreen .app-container {
   max-width: 92vw;
   box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.8), -10px 0 25px rgba(0,0,0,0.5);
   border-radius: var(--border-radius-page);
+  cursor: pointer;
 }
 
 .book.state-cover .book-cover-wrapper {
@@ -228,6 +230,8 @@ body.is-pseudo-fullscreen .app-container {
   border-radius: var(--border-radius-page);
   overflow: hidden;
   box-shadow: inset -4px 0 10px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 /* Estado 2: Libro Abierto (Spread de 2 Hojas Simultáneas) */
