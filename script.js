@@ -233,8 +233,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('touchstart', handleFirstUserInteraction);
 
   // Evento de Pantalla Completa Multiplataforma (Nativo + Fallback iOS/Safari)
-  const fullscreenBtn = document.getElementById('fullscreenBtn');
-
   function toggleFullscreen(e) {
     if (e) {
       e.stopPropagation();
